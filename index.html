@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Realmeco — Preview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Serif+Display:wght@800&display=swap" rel="stylesheet">
+<style>
+  :root { --navy: #04184D; --lime: #70C71E; --ground: #ECEDEF; --ink: #0B1430; --muted: #66708C; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100svh; display: grid; place-items: center; padding: 20px; font: 400 16px/1.5 Inter, system-ui, sans-serif; color: var(--ink);
+    background: radial-gradient(60vw 50vh at 85% 10%, #D9DEF3, transparent 70%), radial-gradient(50vw 50vh at 5% 90%, #D5EBC2, transparent 70%), var(--ground); }
+  .gate { position: relative; width: 100%; max-width: 440px; background: #fff; padding: 44px 36px 38px; border-radius: 2px; }
+  .gate::before { content: ''; position: absolute; inset: 0; transform: translate(16px, 16px); background: linear-gradient(135deg, #C9D3F1, #CFE8B8); z-index: -1; }
+  .gate::after { content: ''; position: absolute; inset: 0; transform: translate(-11px, -11px); border: 1px solid var(--navy); opacity: .35; pointer-events: none; }
+  img { height: 56px; margin-bottom: 26px; }
+  .eyebrow { display: flex; gap: .7em; align-items: center; font: 600 12px/1 Inter, sans-serif; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); margin-bottom: 14px; }
+  .eyebrow::before { content: ''; width: 28px; height: 2px; background: var(--lime); }
+  h1 { font: 800 clamp(2rem, 7vw, 2.6rem)/1 'Noto Serif Display', serif; letter-spacing: -.02em; color: var(--navy); margin: 0 0 12px; }
+  p { color: #3A4566; margin: 0 0 26px; }
+  label { display: block; font: 600 12px/1 Inter, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: #3A4566; margin-bottom: 8px; }
+  input { width: 100%; border: 1px solid rgba(4,24,77,.2); padding: 14px; font: 16px Inter, sans-serif; border-radius: 2px; }
+  input:focus { outline: 2px solid var(--lime); border-color: transparent; }
+  button { margin-top: 16px; width: 100%; min-height: 50px; border: 0; border-radius: 2px; background: var(--navy); color: #fff; font: 600 15px Inter, sans-serif; cursor: pointer; }
+  button:hover { background: #0B2C80; }
+  .err { color: #B3261E; font-size: 14px; min-height: 1.4em; margin: 10px 0 0; }
+  .shake { animation: shake .4s; }
+  @keyframes shake { 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+</style>
+</head>
+<body>
+<form class="gate" id="gate">
+  <img src="https://static.wixstatic.com/media/4576a2_a0ff16c24e5844129fd218b54abceb29~mv2.png" alt="Realmeco">
+  <div class="eyebrow">Private preview</div>
+  <h1>Realmeco redesign</h1>
+  <p>Enter the password to view the concept.</p>
+  <label for="pw">Password</label>
+  <input id="pw" type="password" autocomplete="current-password" required autofocus>
+  <button>View the site →</button>
+  <p class="err" id="err" aria-live="polite"></p>
+</form>
+<script>
+  const HASH = 'e588f628218ea8dd0083d788a4e930440ac10ec2d3fb22641f53c38761ce0c52';
+  const ok = () => { try { return localStorage.getItem('re-gate') === HASH; } catch { return false; } };
+  if (ok()) location.replace('home.html');
+  document.getElementById('gate').onsubmit = async e => {
+    e.preventDefault();
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(document.getElementById('pw').value));
+    const hex = [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+    if (hex === HASH) { try { localStorage.setItem('re-gate', HASH); } catch {} location.href = 'home.html'; }
+    else { const g = document.getElementById('gate'); g.classList.remove('shake'); void g.offsetWidth; g.classList.add('shake'); document.getElementById('err').textContent = 'That password isn’t right.'; }
+  };
+</script>
+</body>
+</html>

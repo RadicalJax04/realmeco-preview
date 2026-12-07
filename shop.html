@@ -1,0 +1,34 @@
+<!doctype html><html lang="en-GB"><head><script>try{if(localStorage.getItem('re-gate')!=='e588f628218ea8dd0083d788a4e930440ac10ec2d3fb22641f53c38761ce0c52')location.replace('index.html')}catch(e){location.replace('index.html')}</script><title>Shop — Realmeco solid shampoo, conditioner &amp; linen towels</title>
+<meta name="description" content="Shop Realmeco solid shampoo bars, conditioner bars, bar sets and eco linen towels.">
+<meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800\&family=Noto+Serif+Display:ital,wght@0,600;0,800;0,900;1,600\&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+<script src="assets/data.js"></script><script src="assets/main.js"></script></head><body><div id="hdr"></div><main>
+<section class="wrap page-head split-head">
+  <div><div class="eyebrow fade-in">Shop</div><h1>Everything, minus the plastic.</h1><p class="lede fade-in" style="animation-delay:.2s">Shampoo bars, conditioner, sets and linen towels — handmade in the UK.</p></div>
+  <div class="head-photo layered fade-in" style="animation-delay:.3s"><img src="https://static.wixstatic.com/media/4576a2_c218641790a44fcab053d4790dbbdbe7~mv2.jpg/v1/fill/w_1400,h_880,al_c,q_85,enc_auto/img.jpg" alt="Woman with blonde hair outdoors"></div>
+</section>
+<section class="wrap" style="padding-bottom:clamp(60px,7vw,130px)">
+  <div class="shop-bar"><div class="filters" id="filters">
+    <button data-c="all" aria-pressed="true">All</button><button data-c="shampoo" aria-pressed="false">Shampoo</button><button data-c="conditioner" aria-pressed="false">Conditioner</button><button data-c="set" aria-pressed="false">Sets</button><button data-c="towel" aria-pressed="false">Towels</button></div>
+    <label><span class="sr">Sort</span><select id="sort"><option value="">Featured</option><option value="lo">Price: low to high</option><option value="hi">Price: high to low</option><option value="stock">In stock first</option></select></label></div>
+  <div class="grid" id="grid"></div>
+</section></main><div id="ftr"></div>
+<script>
+window.page = () => {
+  let c = new URLSearchParams(location.search).get('c') || 'all';
+  const grid = document.getElementById('grid'), sort = document.getElementById('sort');
+  const pr = p => p.sale || p.price;
+  function render() {
+    document.querySelectorAll('#filters button').forEach(b => b.setAttribute('aria-pressed', b.dataset.c === c));
+    let list = PRODUCTS.filter(p => c === 'all' || p.cat === c);
+    if (sort.value === 'lo') list.sort((a, b) => pr(a) - pr(b));
+    if (sort.value === 'hi') list.sort((a, b) => pr(b) - pr(a));
+    if (sort.value === 'stock') list.sort((a, b) => b.inStock - a.inStock);
+    grid.innerHTML = list.map((p, i) => card(p, i).replace('class="pcard"', 'class="pcard" style="animation-delay:' + i * 60 + 'ms;--tone:' + p.tone + '"')).join('');
+  }
+  document.getElementById('filters').onclick = e => { const b = e.target.closest('button'); if (b) { c = b.dataset.c; render(); } };
+  sort.onchange = render; render();
+};
+</script></body></html>

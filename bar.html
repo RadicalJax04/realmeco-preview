@@ -1,0 +1,38 @@
+<!doctype html><html lang="en-GB"><head><script>try{if(localStorage.getItem('re-gate')!=='e588f628218ea8dd0083d788a4e930440ac10ec2d3fb22641f53c38761ce0c52')location.replace('index.html')}catch(e){location.replace('index.html')}</script><title>Realmeco bar</title>
+<meta name="description" content="Realmeco handmade solid shampoo and conditioner bars.">
+<meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800\&family=Noto+Serif+Display:ital,wght@0,600;0,800;0,900;1,600\&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+<script src="assets/data.js"></script><script src="assets/main.js"></script></head><body><div id="hdr"></div><main>
+<section class="wrap pdp" id="pdp"></section>
+<section class="wrap sec" style="padding-top:0"><div class="sec-head"><div><div class="eyebrow">The rest of the range</div><h2 style="font-size:clamp(2rem,3.4vw,3.8rem)">Pairs well with</h2></div></div><div class="rail" id="more"></div></section>
+</main><div id="ftr"></div>
+<script>
+window.page = () => {
+  const p = byId(new URLSearchParams(location.search).get('id')) || byId('reborn');
+  document.title = p.name + ' ' + p.kind + ' — Realmeco';
+  const shots = [p.img, p.info].filter(Boolean);
+  let q = 1;
+  document.getElementById('pdp').innerHTML = `
+    <div class="gallery fade-in"><div class="main layered" style="--tone:${p.tone}"><div class="paper"><img id="mainImg" src="${WIX(p.img, 1200, 1200, 'fit')}" alt="${p.name}"></div></div>
+      <div class="thumbs">${shots.map((s, i) => `<button aria-pressed="${i === 0}" data-s="${s}" aria-label="Photo ${i + 1}"><img src="${WIX(s, 200, 200, 'fit')}" alt=""></button>`).join('')}</div></div>
+    <div class="fade-in" style="animation-delay:.15s">
+      <div class="eyebrow">${p.badge === 'New' ? 'New arrival' : 'Handmade in the UK'}</div>
+      <h1>${p.name}</h1><div class="kind">${p.kind}</div>
+      <p class="lede">${p.line}</p>
+      <div class="buy"><span class="price">${money(p.price)}</span>
+        ${p.inStock ? `<div class="qty"><button id="minus" aria-label="Fewer">−</button><output id="q">1</output><button id="plus" aria-label="More">+</button></div><button class="btn" id="add"><span>Add to basket</span> <span class="arr">→</span></button>` : `<span class="badge out">Back soon</span><button class="btn ghost" data-notify="${p.id}"><span>Email me when it’s back</span></button>`}</div>
+      <div class="facts"><div>Plastic free</div><div>Preservative free</div><div>Zero waste</div></div>
+      ${p.ingredients.length ? `<h3 style="font-size:1.8rem;margin-bottom:1rem">Every ingredient, and why</h3><ul class="ing-list">${p.ingredients.map(n => `<li><b>${n}</b><span>${INGREDIENTS[n]}</span></li>`).join('')}</ul>` : `<p class="notice">Made with luxury butters and oils. Full ingredient list to come from Realmeco.</p>`}
+    </div>`;
+  document.querySelector('.thumbs').onclick = e => { const b = e.target.closest('button'); if (!b) return; document.querySelectorAll('.thumbs button').forEach(x => x.setAttribute('aria-pressed', x === b)); document.getElementById('mainImg').src = WIX(b.dataset.s, 1200, 1200, 'fit'); };
+  if (p.inStock) {
+    const o = document.getElementById('q');
+    document.getElementById('plus').onclick = () => o.textContent = ++q;
+    document.getElementById('minus').onclick = () => o.textContent = q = Math.max(1, q - 1);
+    document.getElementById('add').onclick = () => { for (let i = 0; i < q; i++) { const b = store.get('re-basket', []); b.push(p.id); store.set('re-basket', b); } setCount(); toast(q + ' × ' + p.name + ' added to your basket'); };
+  }
+  document.getElementById('more').innerHTML = ['reflex', 'reboot', 'reborn', 'revive'].filter(i => i !== p.id).map((id, i) => card(byId(id), i)).join('');
+};
+</script></body></html>
